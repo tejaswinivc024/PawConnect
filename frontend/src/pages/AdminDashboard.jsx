@@ -268,7 +268,7 @@ function AdminDashboard() {
         .admin-dashboard {
           min-height: 100vh;
           padding: 35px 5%;
-          background: #fffaf5;
+          background: #fff9f2;
           color: #3e3028;
           font-family: inherit;
         }
@@ -282,8 +282,9 @@ function AdminDashboard() {
           margin: auto;
         }
 
+        /* WELCOME SECTION */
         .admin-hero {
-          background: linear-gradient(120deg, #795548, #4d382e);
+          background: linear-gradient(120deg, #795548, #49352e);
           padding: 38px 42px;
           border-radius: 18px;
           color: white;
@@ -331,6 +332,7 @@ function AdminDashboard() {
           background: #87362f;
         }
 
+        /* SECTION HEADINGS */
         .admin-section {
           margin-top: 38px;
         }
@@ -340,7 +342,7 @@ function AdminDashboard() {
         }
 
         .admin-section-heading h2 {
-          color: #49352a;
+          color: #49352e;
           font-size: 23px;
           margin: 0 0 7px;
         }
@@ -352,6 +354,7 @@ function AdminDashboard() {
           margin: 0;
         }
 
+        /* STATISTICS CARDS */
         .admin-stats-grid {
           display: grid;
           grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -361,14 +364,33 @@ function AdminDashboard() {
         .admin-stat-card {
           background: white;
           border: 1px solid #eee3da;
+          border-top: 5px solid #795548;
           border-radius: 13px;
           padding: 22px;
           box-shadow: 0 3px 12px rgba(70, 45, 30, 0.04);
-          transition: transform 0.2s;
+          transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        /* FOUR COLORS FROM APPLICATION OVERVIEW */
+        .admin-stat-card:nth-child(4n + 1) {
+          border-top-color: #795548;
+        }
+
+        .admin-stat-card:nth-child(4n + 2) {
+          border-top-color: #d6a544;
+        }
+
+        .admin-stat-card:nth-child(4n + 3) {
+          border-top-color: #719b7e;
+        }
+
+        .admin-stat-card:nth-child(4n) {
+          border-top-color: #c56f6b;
         }
 
         .admin-stat-card:hover {
-          transform: translateY(-3px);
+          transform: translateY(-4px);
+          box-shadow: 0 8px 20px rgba(70, 45, 30, 0.08);
         }
 
         .admin-stat-card span {
@@ -383,10 +405,11 @@ function AdminDashboard() {
         .admin-stat-card strong {
           display: block;
           margin-top: 12px;
-          color: #795548;
+          color: #49352e;
           font-size: 30px;
         }
 
+        /* SEARCH AND FILTERS */
         .admin-toolbar {
           display: flex;
           gap: 12px;
@@ -423,6 +446,7 @@ function AdminDashboard() {
           box-shadow: 0 0 0 3px rgba(167, 123, 92, 0.1);
         }
 
+        /* TABLES */
         .admin-table-wrapper {
           width: 100%;
           overflow-x: auto;
@@ -482,6 +506,7 @@ function AdminDashboard() {
           font-weight: 700;
         }
 
+        /* DELETE BUTTONS */
         .admin-delete-btn {
           background: #a9473e;
           color: white;
@@ -504,6 +529,7 @@ function AdminDashboard() {
           cursor: not-allowed;
         }
 
+        /* ANIMAL CARDS */
         .admin-animal-grid {
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -565,6 +591,7 @@ function AdminDashboard() {
           margin: 0;
         }
 
+        /* STATUS LABELS */
         .admin-status {
           display: inline-block;
           padding: 6px 11px;
@@ -644,6 +671,7 @@ function AdminDashboard() {
           margin-top: 15px;
         }
 
+        /* APPLICATION CARDS */
         .admin-application-grid {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -656,6 +684,12 @@ function AdminDashboard() {
           border-radius: 13px;
           padding: 21px;
           box-shadow: 0 3px 12px rgba(70, 45, 30, 0.04);
+          transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .admin-application-card:hover {
+          transform: translateY(-3px);
+          box-shadow: 0 7px 18px rgba(70, 45, 30, 0.07);
         }
 
         .admin-application-top {
@@ -717,6 +751,7 @@ function AdminDashboard() {
           margin-bottom: 4px;
         }
 
+        /* EMPTY AND LOADING STATES */
         .admin-result-count {
           color: #8d7b70;
           font-size: 12px;
@@ -739,6 +774,7 @@ function AdminDashboard() {
           font-size: 13px;
         }
 
+        /* RESPONSIVE DESIGN */
         @media (max-width: 1050px) {
           .admin-stats-grid {
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -799,6 +835,7 @@ function AdminDashboard() {
       `}</style>
 
       <div className="admin-container">
+
         {/* WELCOME SECTION */}
         <section className="admin-hero">
           <div>
@@ -819,11 +856,15 @@ function AdminDashboard() {
         <section className="admin-section">
           <div className="admin-section-heading">
             <h2>Platform Overview</h2>
-            <p>A complete overview of PawConnect activity and statistics.</p>
+            <p>
+              A complete overview of PawConnect activity and statistics.
+            </p>
           </div>
 
           {loading ? (
-            <p className="admin-loading">Loading dashboard statistics...</p>
+            <p className="admin-loading">
+              Loading dashboard statistics...
+            </p>
           ) : stats ? (
             <div className="admin-stats-grid">
               {statCards.map((card) => (
@@ -903,7 +944,9 @@ function AdminDashboard() {
                       </td>
                       <td>
                         {item.role === "admin" ? (
-                          <span className="admin-protected">Protected</span>
+                          <span className="admin-protected">
+                            Protected
+                          </span>
                         ) : (
                           <button
                             className="admin-delete-btn"

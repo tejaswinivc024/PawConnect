@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import "./AddAnimal.css";
 
 function AddAnimal() {
   const navigate = useNavigate();
@@ -40,13 +41,11 @@ function AddAnimal() {
 
     if (!file.type.startsWith("image/")) {
       setError("Please select a valid image file.");
-      e.target.value = "";
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
       setError("Image size must be less than 5 MB.");
-      e.target.value = "";
       return;
     }
 
@@ -67,9 +66,7 @@ function AddAnimal() {
         data.append(key, formData[key]);
       });
 
-      if (image) {
-        data.append("image", image);
-      }
+      if (image) data.append("image", image);
 
       const response = await fetch(
         "http://localhost:5000/api/animals",
@@ -99,400 +96,233 @@ function AddAnimal() {
 
   return (
     <div className="add-animal-page">
-      <style>{`
-        * {
-          box-sizing: border-box;
-        }
+      <div className="add-animal-layout">
 
-        .add-animal-page {
-          min-height: 100vh;
-          background: #fff9f2;
-          padding: 35px 20px 60px;
-          font-family: Arial, sans-serif;
-          color: #3e3028;
-        }
-
-        .add-animal-container {
-          max-width: 1000px;
-          margin: auto;
-        }
-
-        .add-animal-top {
-          margin-bottom: 20px;
-        }
-
-        .add-animal-back {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          color: #795548;
-          background: #f5e6d8;
-          border: 1px solid #ead9cb;
-          padding: 9px 15px;
-          border-radius: 8px;
-          text-decoration: none;
-          font-size: 13px;
-          font-weight: 600;
-          transition: 0.2s;
-        }
-
-        .add-animal-back:hover {
-          background: #ead9cb;
-        }
-
-        .add-animal-heading {
-          margin-bottom: 25px;
-        }
-
-        .add-animal-heading h1 {
-          font-size: 30px;
-          margin: 0 0 9px;
-          color: #3e3028;
-        }
-
-        .add-animal-heading p {
-          color: #81736b;
-          font-size: 14px;
-          line-height: 1.6;
-          margin: 0;
-        }
-
-        .add-animal-card {
-          background: #ffffff;
-          border: 1px solid #eee2d8;
-          border-radius: 18px;
-          padding: 32px;
-          box-shadow: 0 8px 25px rgba(62, 48, 40, 0.06);
-        }
-
-        .add-animal-section-title {
-          font-size: 18px;
-          margin: 0 0 22px;
-          padding-bottom: 13px;
-          border-bottom: 1px solid #eee5de;
-          color: #594237;
-        }
-
-        .add-animal-grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 22px;
-        }
-
-        .add-animal-field {
-          display: flex;
-          flex-direction: column;
-          gap: 9px;
-          margin-bottom: 20px;
-        }
-
-        .add-animal-field.full {
-          grid-column: 1 / -1;
-        }
-
-        .add-animal-field label {
-          font-size: 13px;
-          font-weight: 600;
-          color: #594237;
-        }
-
-        .add-animal-field input,
-        .add-animal-field select,
-        .add-animal-field textarea {
-          width: 100%;
-          padding: 13px 14px;
-          border: 1px solid #e5d8ce;
-          border-radius: 9px;
-          background: #fffdfb;
-          color: #3e3028;
-          font-size: 14px;
-          font-family: inherit;
-          outline: none;
-          transition: 0.2s;
-        }
-
-        .add-animal-field input:focus,
-        .add-animal-field select:focus,
-        .add-animal-field textarea:focus {
-          border-color: #9b7561;
-          box-shadow: 0 0 0 3px rgba(121, 85, 72, 0.09);
-        }
-
-        .add-animal-field textarea {
-          min-height: 115px;
-          resize: vertical;
-        }
-
-        .add-animal-upload {
-          border: 2px dashed #d8c4b5;
-          background: #fffaf6;
-          border-radius: 12px;
-          padding: 25px;
-          text-align: center;
-        }
-
-        .add-animal-upload input {
-          max-width: 100%;
-          border: none;
-          background: transparent;
-          padding: 10px;
-        }
-
-        .add-animal-upload p {
-          color: #81736b;
-          font-size: 12px;
-          margin: 8px 0 0;
-        }
-
-        .add-animal-preview {
-          margin-top: 18px;
-          display: flex;
-          justify-content: center;
-        }
-
-        .add-animal-preview img {
-          width: 100%;
-          max-width: 340px;
-          height: 230px;
-          object-fit: contain;
-          background: #f5e6d8;
-          border-radius: 10px;
-          padding: 6px;
-        }
-
-        .add-animal-error {
-          background: #fff0ed;
-          color: #b33a2b;
-          border: 1px solid #f0c7bf;
-          padding: 12px 15px;
-          border-radius: 8px;
-          font-size: 13px;
-          margin-bottom: 20px;
-        }
-
-        .add-animal-actions {
-          display: flex;
-          justify-content: flex-end;
-          gap: 12px;
-          margin-top: 12px;
-          padding-top: 22px;
-          border-top: 1px solid #eee5de;
-        }
-
-        .add-animal-cancel,
-        .add-animal-submit {
-          padding: 13px 24px;
-          border-radius: 9px;
-          font-size: 14px;
-          font-weight: 600;
-          cursor: pointer;
-          text-decoration: none;
-          font-family: inherit;
-        }
-
-        .add-animal-cancel {
-          background: #f5e6d8;
-          color: #694c3d;
-          border: 1px solid #ead9cb;
-        }
-
-        .add-animal-submit {
-          background: #795548;
-          color: white;
-          border: none;
-          min-width: 145px;
-        }
-
-        .add-animal-submit:hover {
-          background: #5f4035;
-        }
-
-        .add-animal-submit:disabled {
-          opacity: 0.65;
-          cursor: not-allowed;
-        }
-
-        @media (max-width: 650px) {
-          .add-animal-page {
-            padding: 25px 14px 40px;
-          }
-
-          .add-animal-card {
-            padding: 22px 17px;
-          }
-
-          .add-animal-grid {
-            grid-template-columns: 1fr;
-            gap: 0;
-          }
-
-          .add-animal-heading h1 {
-            font-size: 25px;
-          }
-
-          .add-animal-actions {
-            flex-direction: column-reverse;
-          }
-
-          .add-animal-cancel,
-          .add-animal-submit {
-            text-align: center;
-            width: 100%;
-          }
-        }
-      `}</style>
-
-      <div className="add-animal-container">
-        <div className="add-animal-top">
+        {/* LEFT INFORMATION PANEL */}
+        <aside className="add-animal-sidebar">
           <Link to="/shelter-dashboard" className="add-animal-back">
-            <span>←</span> Dashboard
+            <span>←</span> Back to Dashboard
           </Link>
-        </div>
 
-        <div className="add-animal-heading">
-          <h1>Add a New Animal</h1>
-          <p>
-            Create an animal listing and help them find a loving home.
-          </p>
-        </div>
+          <div className="sidebar-content">
+            <span className="sidebar-label">PAWCONNECT / SHELTER PORTAL</span>
 
-        <form className="add-animal-card" onSubmit={handleSubmit}>
-          <h2 className="add-animal-section-title">
-            Animal Information
-          </h2>
+            <h1>
+              Every animal
+              <br />
+              deserves a
+              <br />
+              <span>loving home.</span>
+            </h1>
 
-          {error && (
-            <div className="add-animal-error">{error}</div>
-          )}
+            <p>
+              Create a thoughtful listing and help your animals
+              connect with people who are ready to welcome them
+              into their families.
+            </p>
 
-          <div className="add-animal-grid">
-            <div className="add-animal-field">
-              <label>Animal Name *</label>
-              <input
-                type="text"
-                name="name"
-                placeholder="Enter animal name"
-                value={formData.name}
-                onChange={handleChange}
-                required
-              />
-            </div>
+            <div className="sidebar-divider"></div>
 
-            <div className="add-animal-field">
-              <label>Species *</label>
-              <select
-                name="species"
-                value={formData.species}
-                onChange={handleChange}
-                required
-              >
-                <option value="Dog">Dog</option>
-                <option value="Cat">Cat</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-
-            <div className="add-animal-field">
-              <label>Breed</label>
-              <input
-                type="text"
-                name="breed"
-                placeholder="Enter breed"
-                value={formData.breed}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="add-animal-field">
-              <label>Age (in years) *</label>
-              <input
-                type="number"
-                name="age"
-                min="0"
-                placeholder="Enter age"
-                value={formData.age}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div className="add-animal-field">
-              <label>Gender *</label>
-              <select
-                name="gender"
-                value={formData.gender}
-                onChange={handleChange}
-                required
-              >
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-              </select>
-            </div>
-
-            <div className="add-animal-field">
-              <label>Location *</label>
-              <input
-                type="text"
-                name="location"
-                placeholder="Enter animal location"
-                value={formData.location}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div className="add-animal-field full">
-              <label>Description *</label>
-              <textarea
-                name="description"
-                placeholder="Write about the animal, its personality and needs..."
-                value={formData.description}
-                onChange={handleChange}
-                required
-              />
-            </div>
-          </div>
-
-          <h2 className="add-animal-section-title">
-            Animal Photograph
-          </h2>
-
-          <div className="add-animal-upload">
-            <div className="add-animal-field">
-              <label>Upload Animal Image</label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageChange}
-              />
-            </div>
-
-            <p>Supported image files · Maximum size 5 MB</p>
-
-            {preview && (
-              <div className="add-animal-preview">
-                <img src={preview} alt="Animal preview" />
+            <div className="sidebar-note">
+              <span className="note-number">01</span>
+              <div>
+                <h3>Share their story</h3>
+                <p>Tell adopters what makes each animal special.</p>
               </div>
-            )}
+            </div>
+
+            <div className="sidebar-note">
+              <span className="note-number">02</span>
+              <div>
+                <h3>Find the right match</h3>
+                <p>Provide clear details to help adopters decide.</p>
+              </div>
+            </div>
           </div>
 
-          <div className="add-animal-actions">
-            <Link
-              to="/shelter-dashboard"
-              className="add-animal-cancel"
-            >
-              Cancel
-            </Link>
-
-            <button
-              type="submit"
-              className="add-animal-submit"
-              disabled={loading}
-            >
-              {loading ? "Adding Animal..." : "Add Animal"}
-            </button>
+          <div className="sidebar-footer">
+            PAWCONNECT <span>•</span> A BETTER WAY TO FIND A HOME
           </div>
-        </form>
+        </aside>
+
+        {/* RIGHT FORM SECTION */}
+        <main className="add-animal-main">
+          <div className="add-animal-form-container">
+
+            <div className="form-heading">
+              <div>
+                <span className="form-eyebrow">NEW LISTING</span>
+                <h2>Add an Animal</h2>
+                <p>Enter the details below to create a new adoption listing.</p>
+              </div>
+            </div>
+
+            {error && <div className="add-animal-error">{error}</div>}
+
+            <form onSubmit={handleSubmit}>
+
+              <div className="form-section">
+                <div className="section-heading">
+                  <span>01</span>
+                  <div>
+                    <h3>Basic Information</h3>
+                    <p>Tell us about the animal.</p>
+                  </div>
+                </div>
+
+                <div className="form-grid">
+                  <div className="form-group">
+                    <label>Animal Name <span>*</span></label>
+                    <input
+                      type="text"
+                      name="name"
+                      placeholder="Enter animal name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      required
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Species <span>*</span></label>
+                    <select
+                      name="species"
+                      value={formData.species}
+                      onChange={handleChange}
+                      required
+                    >
+                      <option value="Dog">Dog</option>
+                      <option value="Cat">Cat</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+
+                  <div className="form-group">
+                    <label>Breed</label>
+                    <input
+                      type="text"
+                      name="breed"
+                      placeholder="Enter breed"
+                      value={formData.breed}
+                      onChange={handleChange}
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Age (in years) <span>*</span></label>
+                    <input
+                      type="number"
+                      name="age"
+                      placeholder="Enter age"
+                      min="0"
+                      value={formData.age}
+                      onChange={handleChange}
+                      required
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Gender <span>*</span></label>
+                    <select
+                      name="gender"
+                      value={formData.gender}
+                      onChange={handleChange}
+                      required
+                    >
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                    </select>
+                  </div>
+
+                  <div className="form-group">
+                    <label>Location <span>*</span></label>
+                    <input
+                      type="text"
+                      name="location"
+                      placeholder="City or area"
+                      value={formData.location}
+                      onChange={handleChange}
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="form-section description-section">
+                <div className="section-heading">
+                  <span>02</span>
+                  <div>
+                    <h3>About the Animal</h3>
+                    <p>Help potential adopters get to know them.</p>
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label>Description <span>*</span></label>
+                  <textarea
+                    name="description"
+                    placeholder="Describe the animal's personality, behaviour and any other important details..."
+                    rows="4"
+                    value={formData.description}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="form-section image-section">
+                <div className="section-heading">
+                  <span>03</span>
+                  <div>
+                    <h3>Animal Photograph</h3>
+                    <p>Add a photograph to complete the listing.</p>
+                  </div>
+                </div>
+
+                <div className="upload-area">
+                  <input
+                    type="file"
+                    id="animal-image"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                  />
+
+                  <label htmlFor="animal-image" className="upload-label">
+                    <span className="upload-icon">+</span>
+                    <span className="upload-title">
+                      {image ? "Change photograph" : "Choose a photograph"}
+                    </span>
+                    <span className="upload-subtitle">
+                      JPG, PNG or other image formats · Max 5 MB
+                    </span>
+                  </label>
+
+                  {preview && (
+                    <div className="image-preview">
+                      <img src={preview} alt="Animal preview" />
+                      <span>Image selected</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="form-actions">
+                <Link
+                  to="/shelter-dashboard"
+                  className="cancel-button"
+                >
+                  Cancel
+                </Link>
+
+                <button type="submit" disabled={loading}>
+                  {loading ? "Creating Listing..." : "Create Listing"}
+                  {!loading && <span>→</span>}
+                </button>
+              </div>
+
+            </form>
+          </div>
+        </main>
       </div>
     </div>
   );

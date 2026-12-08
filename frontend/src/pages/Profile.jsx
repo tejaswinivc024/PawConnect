@@ -123,6 +123,7 @@ function Profile() {
     return (
       <div className="profile-loading">
         Loading your profile...
+
         <style>{`
           .profile-loading {
             min-height: 100vh;
@@ -158,10 +159,11 @@ function Profile() {
           background: linear-gradient(120deg, #795548, #5f4035);
           padding: 50px 20px;
           text-align: center;
-          color: white;
+          color: #ffffff;
         }
 
         .profile-hero h1 {
+          color: #ffffff !important;
           font-size: clamp(30px, 5vw, 40px);
           margin: 0 0 12px;
           font-weight: 800;

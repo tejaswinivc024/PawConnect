@@ -4,29 +4,26 @@ import { Link } from "react-router-dom";
 function Home() {
   return (
     <div className="home-page">
-      {/* Navigation Bar */}
-      <nav className="navbar">
-        <h2 className="logo">🐾 PawConnect</h2>
 
-        <div className="nav-links">
-          <Link to="/">Home</Link>
-          <Link to="/animals">Explore Pets</Link>
-          <Link to="/login">Login</Link>
-          <Link to="/register" className="nav-button">
-            Get Started
-          </Link>
-        </div>
+      {/* Navigation */}
+      <nav className="navbar">
+        <Link to="/" className="logo">
+          <span className="logo-icon">🐾</span>
+          PawConnect
+        </Link>
       </nav>
 
       {/* Hero Section */}
       <section className="hero-section">
         <div className="hero-content">
-          <p className="hero-tag">GIVE LOVE. FIND LOVE.</p>
+          <span className="hero-tag">
+            A SECOND CHANCE. A FOREVER HOME.
+          </span>
 
           <h1>
-            Find Your New
+            A Little Love
             <br />
-            Best Friend
+            Can Change a Life.
           </h1>
 
           <p className="hero-description">
@@ -36,34 +33,50 @@ function Home() {
           </p>
 
           <div className="hero-buttons">
-            <Link to="/animals">
-              <button>Explore Pets →</button>
+            <Link to="/register" className="primary-btn">
+              Join PawConnect →
             </Link>
 
-            <Link to="/register">
-              <button className="secondary-button">
-                Join PawConnect
-              </button>
+            <Link to="/login" className="secondary-btn">
+              Login →
             </Link>
+          </div>
+
+          <div className="hero-note">
+            <span>♥</span> Give love. Find love. Make a difference.
           </div>
         </div>
 
         <div className="hero-visual">
-          <div className="hero-emoji">🐶</div>
-          <div className="hero-small-emoji">🐱</div>
-          <p>Adopt. Love. Repeat.</p>
+          <img
+            src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=1000&auto=format&fit=crop&q=85"
+            alt="Happy golden retriever waiting for a loving home"
+          />
+
+          <div className="photo-label">
+            <span>Meet your new best friend</span>
+            <strong>Adopt. Love. Repeat.</strong>
+          </div>
+
+          <div className="floating-note">
+            Made for love ♥
+          </div>
         </div>
       </section>
 
       {/* How It Works */}
       <section className="how-section">
-        <h2>How PawConnect Works</h2>
-        <p className="section-description">
-          A simple journey towards finding your perfect companion.
-        </p>
+        <div className="section-heading">
+          <span className="section-tag">YOUR JOURNEY STARTS HERE</span>
+          <h2>Love begins with a connection.</h2>
+          <p className="section-description">
+            A simple journey towards finding your perfect companion.
+          </p>
+        </div>
 
         <div className="feature-container">
           <div className="feature-card">
+            <span className="step-number">01</span>
             <div className="feature-icon">🐕</div>
             <h3>Discover Pets</h3>
             <p>
@@ -72,7 +85,8 @@ function Home() {
           </div>
 
           <div className="feature-card">
-            <div className="feature-icon">❤️</div>
+            <span className="step-number">02</span>
+            <div className="feature-icon">♡</div>
             <h3>Apply for Adoption</h3>
             <p>
               Submit adoption or foster applications for your
@@ -81,7 +95,8 @@ function Home() {
           </div>
 
           <div className="feature-card">
-            <div className="feature-icon">🏡</div>
+            <span className="step-number">03</span>
+            <div className="feature-icon">⌂</div>
             <h3>Find Your Companion</h3>
             <p>
               Track your application and connect with animal shelters.
@@ -94,8 +109,11 @@ function Home() {
       <footer className="footer">
         <h2>🐾 PawConnect</h2>
         <p>Connecting loving hearts with paws in need.</p>
-        <p>© 2026 PawConnect. All rights reserved.</p>
+        <p className="copyright">
+          © 2026 PawConnect. All rights reserved.
+        </p>
       </footer>
+
     </div>
   );
 }
