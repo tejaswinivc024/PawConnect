@@ -1,6 +1,9 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
+import { ArrowLeftIcon } from "../components/Icons";
+import api, { getApiErrorMessage } from "../api/axios";
 import "./AddAnimal.css";
 
 function AddAnimal() {
@@ -12,6 +15,7 @@ function AddAnimal() {
     breed: "",
     age: "",
     gender: "Male",
+    healthStatus: "Vaccinated & Healthy",
     description: "",
     location: "",
   });
@@ -36,7 +40,6 @@ function AddAnimal() {
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
-
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
@@ -61,269 +64,229 @@ function AddAnimal() {
 
     try {
       const data = new FormData();
-
       Object.keys(formData).forEach((key) => {
         data.append(key, formData[key]);
       });
-
       if (image) data.append("image", image);
 
-      const response = await fetch(
-        "http://localhost:5000/api/animals",
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
-          body: data,
-        }
-      );
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.message || "Failed to add animal.");
-      }
-
-      alert("Animal added successfully!");
+      await api.post("/animals", data);
       navigate("/shelter-dashboard");
     } catch (err) {
-      setError(err.message);
+      setError(getApiErrorMessage(err, "Failed to add animal."));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="add-animal-page">
-      <div className="add-animal-layout">
+    <div className="ed-page">
+      <Navbar />
 
-        {/* LEFT INFORMATION PANEL */}
-        <aside className="add-animal-sidebar">
-          <Link to="/shelter-dashboard" className="add-animal-back">
-            <span>←</span> Back to Dashboard
+      <header className="ed-page-header">
+        <div className="ed-wrap ed-page-header-row">
+          <div>
+            <span className="ed-eyebrow">SHELTER PORTAL</span>
+            <h1 className="ed-page-title">Publish Animal Listing</h1>
+            <p className="ed-page-lead">
+              Add a new pet to your shelter&apos;s adoption and foster directory.
+            </p>
+          </div>
+          <Link to="/shelter-dashboard" className="ed-btn ed-btn-outline">
+            <ArrowLeftIcon size={15} />
+            <span>Back to Shelter Portal</span>
           </Link>
+        </div>
+      </header>
 
-          <div className="sidebar-content">
-            <span className="sidebar-label">PAWCONNECT / SHELTER PORTAL</span>
-
-            <h1>
-              Every animal
-              <br />
-              deserves a
-              <br />
-              <span>loving home.</span>
-            </h1>
-
-            <p>
-              Create a thoughtful listing and help your animals
-              connect with people who are ready to welcome them
-              into their families.
+      <main className="ed-main ed-wrap">
+        <div className="aa-layout">
+          <aside className="aa-aside">
+            <span className="ed-eyebrow" style={{ color: "var(--pc-gold)" }}>
+              LISTING GUIDE
+            </span>
+            <h2 className="ed-serif" style={{ color: "var(--pc-warm-white)", fontSize: 26, marginBottom: 12 }}>
+              Every detail helps the right family find them.
+            </h2>
+            <p style={{ color: "#dfd0c5", fontSize: 13.5, marginBottom: 24 }}>
+              Clear descriptions and well-lit photographs significantly improve
+              adoption inquiries.
             </p>
 
-            <div className="sidebar-divider"></div>
-
-            <div className="sidebar-note">
-              <span className="note-number">01</span>
+            <div className="aa-guide-item">
+              <span>01</span>
               <div>
-                <h3>Share their story</h3>
-                <p>Tell adopters what makes each animal special.</p>
+                <strong>Accurate Profile</strong>
+                <p>Specify species, breed, age, and city accurately.</p>
               </div>
             </div>
-
-            <div className="sidebar-note">
-              <span className="note-number">02</span>
+            <div className="aa-guide-item">
+              <span>02</span>
               <div>
-                <h3>Find the right match</h3>
-                <p>Provide clear details to help adopters decide.</p>
+                <strong>Personality Notes</strong>
+                <p>Mention temperament, energy level, and home compatibility.</p>
               </div>
             </div>
-          </div>
+          </aside>
 
-          <div className="sidebar-footer">
-            PAWCONNECT <span>•</span> A BETTER WAY TO FIND A HOME
-          </div>
-        </aside>
+          <form className="ed-surface" style={{ padding: 34 }} onSubmit={handleSubmit}>
+            {error && <div className="ed-alert ed-alert-error">{error}</div>}
 
-        {/* RIGHT FORM SECTION */}
-        <main className="add-animal-main">
-          <div className="add-animal-form-container">
-
-            <div className="form-heading">
-              <div>
-                <span className="form-eyebrow">NEW LISTING</span>
-                <h2>Add an Animal</h2>
-                <p>Enter the details below to create a new adoption listing.</p>
-              </div>
-            </div>
-
-            {error && <div className="add-animal-error">{error}</div>}
-
-            <form onSubmit={handleSubmit}>
-
-              <div className="form-section">
-                <div className="section-heading">
-                  <span>01</span>
-                  <div>
-                    <h3>Basic Information</h3>
-                    <p>Tell us about the animal.</p>
-                  </div>
-                </div>
-
-                <div className="form-grid">
-                  <div className="form-group">
-                    <label>Animal Name <span>*</span></label>
-                    <input
-                      type="text"
-                      name="name"
-                      placeholder="Enter animal name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label>Species <span>*</span></label>
-                    <select
-                      name="species"
-                      value={formData.species}
-                      onChange={handleChange}
-                      required
-                    >
-                      <option value="Dog">Dog</option>
-                      <option value="Cat">Cat</option>
-                      <option value="Other">Other</option>
-                    </select>
-                  </div>
-
-                  <div className="form-group">
-                    <label>Breed</label>
-                    <input
-                      type="text"
-                      name="breed"
-                      placeholder="Enter breed"
-                      value={formData.breed}
-                      onChange={handleChange}
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label>Age (in years) <span>*</span></label>
-                    <input
-                      type="number"
-                      name="age"
-                      placeholder="Enter age"
-                      min="0"
-                      value={formData.age}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label>Gender <span>*</span></label>
-                    <select
-                      name="gender"
-                      value={formData.gender}
-                      onChange={handleChange}
-                      required
-                    >
-                      <option value="Male">Male</option>
-                      <option value="Female">Female</option>
-                    </select>
-                  </div>
-
-                  <div className="form-group">
-                    <label>Location <span>*</span></label>
-                    <input
-                      type="text"
-                      name="location"
-                      placeholder="City or area"
-                      value={formData.location}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="form-section description-section">
-                <div className="section-heading">
-                  <span>02</span>
-                  <div>
-                    <h3>About the Animal</h3>
-                    <p>Help potential adopters get to know them.</p>
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label>Description <span>*</span></label>
-                  <textarea
-                    name="description"
-                    placeholder="Describe the animal's personality, behaviour and any other important details..."
-                    rows="4"
-                    value={formData.description}
+            <div className="aa-section">
+              <span className="ed-eyebrow">01 · BASIC INFORMATION</span>
+              <div className="aa-grid">
+                <div className="ed-field">
+                  <label>Animal Name *</label>
+                  <input
+                    type="text"
+                    name="name"
+                    placeholder="Enter animal name"
+                    value={formData.name}
                     onChange={handleChange}
                     required
                   />
                 </div>
-              </div>
 
-              <div className="form-section image-section">
-                <div className="section-heading">
-                  <span>03</span>
-                  <div>
-                    <h3>Animal Photograph</h3>
-                    <p>Add a photograph to complete the listing.</p>
-                  </div>
+                <div className="ed-field">
+                  <label>Species *</label>
+                  <select
+                    name="species"
+                    value={formData.species}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="Dog">Dog</option>
+                    <option value="Cat">Cat</option>
+                    <option value="Rabbit">Rabbit</option>
+                    <option value="Other">Other</option>
+                  </select>
                 </div>
 
-                <div className="upload-area">
+                <div className="ed-field">
+                  <label>Breed</label>
                   <input
-                    type="file"
-                    id="animal-image"
-                    accept="image/*"
-                    onChange={handleImageChange}
+                    type="text"
+                    name="breed"
+                    placeholder="Enter breed"
+                    value={formData.breed}
+                    onChange={handleChange}
                   />
+                </div>
 
-                  <label htmlFor="animal-image" className="upload-label">
-                    <span className="upload-icon">+</span>
-                    <span className="upload-title">
-                      {image ? "Change photograph" : "Choose a photograph"}
-                    </span>
-                    <span className="upload-subtitle">
-                      JPG, PNG or other image formats · Max 5 MB
-                    </span>
-                  </label>
+                <div className="ed-field">
+                  <label>Age (Years) *</label>
+                  <input
+                    type="number"
+                    name="age"
+                    placeholder="0"
+                    min="0"
+                    value={formData.age}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
 
-                  {preview && (
-                    <div className="image-preview">
-                      <img src={preview} alt="Animal preview" />
-                      <span>Image selected</span>
-                    </div>
-                  )}
+                <div className="ed-field">
+                  <label>Gender *</label>
+                  <select
+                    name="gender"
+                    value={formData.gender}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                  </select>
+                </div>
+
+                <div className="ed-field">
+                  <label>Location *</label>
+                  <input
+                    type="text"
+                    name="location"
+                    placeholder="City or area"
+                    value={formData.location}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="ed-field" style={{ gridColumn: "1 / -1" }}>
+                  <label>Health Status</label>
+                  <input
+                    type="text"
+                    name="healthStatus"
+                    placeholder="e.g., Vaccinated, Spayed/Neutered & Dewormed"
+                    value={formData.healthStatus}
+                    onChange={handleChange}
+                  />
                 </div>
               </div>
+            </div>
 
-              <div className="form-actions">
-                <Link
-                  to="/shelter-dashboard"
-                  className="cancel-button"
-                >
-                  Cancel
-                </Link>
-
-                <button type="submit" disabled={loading}>
-                  {loading ? "Creating Listing..." : "Create Listing"}
-                  {!loading && <span>→</span>}
-                </button>
+            <div className="aa-section">
+              <span className="ed-eyebrow">02 · BIOGRAPHY &amp; CARE</span>
+              <div className="ed-field">
+                <label>Description *</label>
+                <textarea
+                  name="description"
+                  placeholder="Describe temperament, health notes, and ideal home..."
+                  rows={4}
+                  value={formData.description}
+                  onChange={handleChange}
+                  required
+                />
               </div>
+            </div>
 
-            </form>
-          </div>
-        </main>
-      </div>
+            <div>
+              <span className="ed-eyebrow">03 · PHOTOGRAPH</span>
+              <div className="aa-upload">
+                <input
+                  type="file"
+                  id="animal-image"
+                  accept="image/*"
+                  onChange={handleImageChange}
+                />
+                <label htmlFor="animal-image" className="aa-upload-label">
+                  <strong>{image ? "Change photograph" : "Select animal photograph"}</strong>
+                  <span>JPG, PNG or WebP · Max 5 MB</span>
+                </label>
+
+                {preview && (
+                  <div style={{ marginTop: 16 }}>
+                    <img
+                      src={preview}
+                      alt="Animal preview"
+                      style={{
+                        width: 180,
+                        height: 140,
+                        objectFit: "cover",
+                        borderRadius: 8,
+                        border: "1px solid var(--pc-border)",
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 12, marginTop: 26 }}>
+              <Link to="/shelter-dashboard" className="ed-btn ed-btn-outline">
+                Cancel
+              </Link>
+              <button
+                type="submit"
+                className="ed-btn ed-btn-primary"
+                disabled={loading}
+              >
+                {loading ? "Publishing..." : "Create Listing"}
+              </button>
+            </div>
+          </form>
+        </div>
+      </main>
+
+      <Footer />
     </div>
   );
 }

@@ -11,7 +11,7 @@ const animalSchema = new mongoose.Schema(
 
     species: {
       type: String,
-      enum: ["Dog", "Cat", "Other"],
+      enum: ["Dog", "Cat", "Rabbit", "Other"],
       required: true,
     },
 
@@ -30,6 +30,12 @@ const animalSchema = new mongoose.Schema(
       type: String,
       enum: ["Male", "Female"],
       required: true,
+    },
+
+    healthStatus: {
+      type: String,
+      default: "Vaccinated & Healthy",
+      trim: true,
     },
 
     description: {

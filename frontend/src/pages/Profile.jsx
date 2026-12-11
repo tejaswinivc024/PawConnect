@@ -1,10 +1,12 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
+import { ArrowLeftIcon } from "../components/Icons";
+import api, { getApiErrorMessage, getDashboardPath } from "../api/axios";
 
 function Profile() {
   const navigate = useNavigate();
-  const token = localStorage.getItem("token");
 
   const [formData, setFormData] = useState({
     name: "",
@@ -17,25 +19,15 @@ function Profile() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
-    const fetchProfile = async () => {
-      try {
-        const response = await fetch(
-          "http://localhost:5000/api/profile",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.message || "Unable to load profile");
-        }
-
+    let active = true;
+    api
+      .get("/profile")
+      .then(({ data }) => {
+        if (!active) return;
         setFormData({
           name: data.name || "",
           email: data.email || "",
@@ -44,15 +36,18 @@ function Profile() {
           bio: data.bio || "",
           role: data.role || "",
         });
-      } catch (error) {
-        alert(error.message);
-      } finally {
-        setLoading(false);
-      }
-    };
+      })
+      .catch((err) => {
+        if (active) setError(getApiErrorMessage(err, "Unable to load profile."));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
-    fetchProfile();
-  }, [token]);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleChange = (e) => {
     setFormData({
@@ -63,42 +58,24 @@ function Profile() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setNotice("");
 
     if (!formData.name.trim()) {
-      alert("Name is required");
+      setError("Name is required.");
       return;
     }
 
     setSaving(true);
-
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/profile",
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            name: formData.name,
-            phone: formData.phone,
-            address: formData.address,
-            bio: formData.bio,
-          }),
-        }
-      );
+      const { data } = await api.put("/profile", {
+        name: formData.name,
+        phone: formData.phone,
+        address: formData.address,
+        bio: formData.bio,
+      });
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Unable to update profile");
-      }
-
-      const savedUser = JSON.parse(
-        localStorage.getItem("user") || "{}"
-      );
-
+      const savedUser = JSON.parse(localStorage.getItem("user") || "{}");
       localStorage.setItem(
         "user",
         JSON.stringify({
@@ -111,355 +88,230 @@ function Profile() {
         })
       );
 
-      alert("Profile updated successfully!");
-    } catch (error) {
-      alert(error.message);
+      setNotice("Profile updated successfully.");
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Unable to update profile."));
     } finally {
       setSaving(false);
     }
   };
 
-  if (loading) {
-    return (
-      <div className="profile-loading">
-        Loading your profile...
-
-        <style>{`
-          .profile-loading {
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: #fff9f2;
-            color: #795548;
-            font-size: 17px;
-            font-weight: 600;
-          }
-        `}</style>
-      </div>
-    );
-  }
+  const initials = (formData.name || "P")
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
-    <div className="paw-profile">
+    <div className="ed-page">
+      <Navbar />
+
       <style>{`
-        .paw-profile {
-          min-height: 100vh;
-          background: #fff9f2;
-          color: #3e3028;
-          padding-bottom: 60px;
-          font-family: inherit;
+        .pr-layout {
+          display: grid;
+          grid-template-columns: 0.72fr 1.48fr;
+          gap: 32px;
+          align-items: start;
+          padding: 34px 0 72px;
         }
-
-        .paw-profile * {
-          box-sizing: border-box;
-        }
-
-        .profile-hero {
-          background: linear-gradient(120deg, #795548, #5f4035);
-          padding: 50px 20px;
-          text-align: center;
-          color: #ffffff;
-        }
-
-        .profile-hero h1 {
-          color: #ffffff !important;
-          font-size: clamp(30px, 5vw, 40px);
-          margin: 0 0 12px;
-          font-weight: 800;
-        }
-
-        .profile-hero p {
-          color: #f5e9df;
-          font-size: 16px;
-          margin: 0;
-          line-height: 1.6;
-        }
-
-        .profile-container {
-          max-width: 850px;
-          margin: 35px auto;
-          padding: 0 20px;
-        }
-
-        .profile-card {
-          background: #ffffff;
-          border: 1px solid #eee2d8;
-          border-radius: 16px;
-          padding: 35px;
-          box-shadow: 0 6px 22px rgba(75, 49, 32, 0.07);
-        }
-
-        .profile-card-heading {
-          margin-bottom: 28px;
-          padding-bottom: 20px;
-          border-bottom: 1px solid #f0e7e0;
-        }
-
-        .profile-card-heading h2 {
-          color: #49352a;
-          font-size: 23px;
-          margin: 0 0 8px;
-        }
-
-        .profile-card-heading p {
-          color: #88776c;
-          font-size: 14px;
-          margin: 0;
-          line-height: 1.6;
-        }
-
-        .profile-form {
+        .pr-grid {
           display: grid;
           grid-template-columns: 1fr 1fr;
-          gap: 22px;
+          gap: 18px;
         }
-
-        .profile-field {
-          display: flex;
-          flex-direction: column;
-          gap: 9px;
-        }
-
-        .profile-field.full-width {
+        .pr-full {
           grid-column: 1 / -1;
         }
-
-        .profile-field label {
-          color: #574337;
-          font-size: 14px;
-          font-weight: 700;
-        }
-
-        .profile-field input,
-        .profile-field textarea {
-          width: 100%;
-          border: 1px solid #e5d8cd;
-          border-radius: 9px;
-          padding: 13px 14px;
-          background: #fffdfb;
-          color: #49352a;
-          font-size: 14px;
-          font-family: inherit;
-          outline: none;
-          transition: border 0.2s, box-shadow 0.2s;
-        }
-
-        .profile-field input {
-          height: 47px;
-        }
-
-        .profile-field textarea {
-          resize: vertical;
-          min-height: 100px;
-          line-height: 1.6;
-        }
-
-        .profile-field input:focus,
-        .profile-field textarea:focus {
-          border-color: #a77b5c;
-          box-shadow: 0 0 0 3px rgba(167, 123, 92, 0.12);
-        }
-
-        .profile-field input:disabled {
-          background: #f5eee8;
-          color: #806f64;
-          cursor: not-allowed;
-        }
-
-        .profile-actions {
-          grid-column: 1 / -1;
-          display: flex;
-          gap: 12px;
-          margin-top: 8px;
-          padding-top: 22px;
-          border-top: 1px solid #f0e7e0;
-        }
-
-        .profile-save,
-        .profile-back {
-          padding: 13px 25px;
-          border-radius: 9px;
-          font-size: 14px;
-          font-weight: 700;
-          cursor: pointer;
-          transition: 0.2s;
-        }
-
-        .profile-save {
-          background: #795548;
-          color: white;
-          border: 1px solid #795548;
-          flex: 1;
-        }
-
-        .profile-save:hover {
-          background: #5f4035;
-        }
-
-        .profile-save:disabled {
-          opacity: 0.7;
-          cursor: not-allowed;
-        }
-
-        .profile-back {
-          background: #f5e6d8;
-          color: #704c37;
-          border: 1px solid #e5d2c1;
-        }
-
-        .profile-back:hover {
-          background: #ead8c9;
-        }
-
-        @media (max-width: 600px) {
-          .profile-hero {
-            padding: 40px 18px;
-          }
-
-          .profile-container {
-            margin: 25px auto;
-            padding: 0 15px;
-          }
-
-          .profile-card {
-            padding: 22px 18px;
-          }
-
-          .profile-form {
+        @media (max-width: 860px) {
+          .pr-layout {
             grid-template-columns: 1fr;
-            gap: 18px;
           }
-
-          .profile-field.full-width {
+        }
+        @media (max-width: 600px) {
+          .pr-grid {
+            grid-template-columns: 1fr;
+          }
+          .pr-full {
             grid-column: auto;
-          }
-
-          .profile-actions {
-            grid-column: auto;
-            flex-direction: column;
-          }
-
-          .profile-save,
-          .profile-back {
-            width: 100%;
           }
         }
       `}</style>
 
-      <section className="profile-hero">
-        <h1>My Profile</h1>
-        <p>
-          Manage your personal information and keep your PawConnect
-          account up to date.
-        </p>
-      </section>
-
-      <main className="profile-container">
-        <div className="profile-card">
-          <div className="profile-card-heading">
-            <h2>Account Information</h2>
-            <p>
-              Update your details below. Your email and account type
-              cannot be changed here.
+      <header className="ed-page-header">
+        <div className="ed-wrap ed-page-header-row">
+          <div>
+            <span className="ed-eyebrow">ACCOUNT SETTINGS</span>
+            <h1 className="ed-page-title">My Profile</h1>
+            <p className="ed-page-lead">
+              Keep your personal or shelter contact details current across PawConnect.
             </p>
           </div>
-
-          <form className="profile-form" onSubmit={handleSubmit}>
-            <div className="profile-field">
-              <label htmlFor="profile-name">Full Name</label>
-              <input
-                id="profile-name"
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                placeholder="Enter your full name"
-                required
-              />
-            </div>
-
-            <div className="profile-field">
-              <label htmlFor="profile-email">Email Address</label>
-              <input
-                id="profile-email"
-                type="email"
-                value={formData.email}
-                disabled
-              />
-            </div>
-
-            <div className="profile-field">
-              <label htmlFor="profile-phone">Phone Number</label>
-              <input
-                id="profile-phone"
-                type="tel"
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                placeholder="Enter your phone number"
-              />
-            </div>
-
-            <div className="profile-field">
-              <label htmlFor="profile-role">Account Type</label>
-              <input
-                id="profile-role"
-                type="text"
-                value={
-                  formData.role
-                    ? formData.role.charAt(0).toUpperCase() +
-                      formData.role.slice(1)
-                    : ""
-                }
-                disabled
-              />
-            </div>
-
-            <div className="profile-field full-width">
-              <label htmlFor="profile-address">Address</label>
-              <textarea
-                id="profile-address"
-                name="address"
-                value={formData.address}
-                onChange={handleChange}
-                placeholder="Enter your address"
-                rows="3"
-              />
-            </div>
-
-            <div className="profile-field full-width">
-              <label htmlFor="profile-bio">About Me</label>
-              <textarea
-                id="profile-bio"
-                name="bio"
-                value={formData.bio}
-                onChange={handleChange}
-                placeholder="Tell us a little about yourself..."
-                rows="4"
-              />
-            </div>
-
-            <div className="profile-actions">
-              <button
-                type="submit"
-                className="profile-save"
-                disabled={saving}
-              >
-                {saving ? "Saving..." : "Save Changes"}
-              </button>
-
-              <button
-                type="button"
-                className="profile-back"
-                onClick={() => navigate(-1)}
-              >
-                Back
-              </button>
-            </div>
-          </form>
+          <button
+            type="button"
+            className="ed-btn ed-btn-outline"
+            onClick={() => navigate(getDashboardPath(formData.role))}
+          >
+            <ArrowLeftIcon size={15} />
+            <span>Back to Dashboard</span>
+          </button>
         </div>
+      </header>
+
+      <main className="ed-main ed-wrap">
+        {loading ? (
+          <div className="ed-empty" style={{ margin: "34px 0 72px" }}>
+            Loading your profile...
+          </div>
+        ) : (
+          <div className="pr-layout">
+            <aside className="ed-surface" style={{ textAlign: "center", padding: 30 }}>
+              <div
+                style={{
+                  width: 72,
+                  height: 72,
+                  borderRadius: 10,
+                  background: "var(--pc-brown)",
+                  color: "var(--pc-warm-white)",
+                  fontFamily: "var(--font-display)",
+                  fontSize: 26,
+                  fontWeight: 700,
+                  display: "grid",
+                  placeItems: "center",
+                  margin: "0 auto 14px",
+                }}
+              >
+                {initials}
+              </div>
+              <h2 className="ed-serif" style={{ fontSize: 22, margin: "0 0 4px" }}>
+                {formData.name || "Member"}
+              </h2>
+              <p style={{ margin: "0 0 14px", fontSize: 13, color: "var(--pc-ink-soft)" }}>
+                {formData.email}
+              </p>
+              {formData.role && (
+                <span className="ed-badge ed-badge-beige">
+                  {formData.role.charAt(0).toUpperCase() + formData.role.slice(1)} Account
+                </span>
+              )}
+            </aside>
+
+            <section className="ed-surface" style={{ padding: 34 }}>
+              <span className="ed-eyebrow">PROFILE DETAILS</span>
+              <h2 className="ed-serif" style={{ fontSize: 26, margin: "0 0 22px", paddingBottom: 14, borderBottom: "1px solid var(--pc-border)" }}>
+                Contact &amp; Bio Information
+              </h2>
+
+              {notice && <div className="ed-alert ed-alert-success">{notice}</div>}
+              {error && <div className="ed-alert ed-alert-error">{error}</div>}
+
+              <form className="pr-grid" onSubmit={handleSubmit}>
+                <div className="ed-field">
+                  <label htmlFor="profile-name">Full Name / Shelter Name *</label>
+                  <input
+                    id="profile-name"
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="ed-field">
+                  <label htmlFor="profile-email">Email Address</label>
+                  <input
+                    id="profile-email"
+                    type="email"
+                    value={formData.email}
+                    disabled
+                    style={{ background: "var(--pc-beige)", color: "var(--pc-ink-muted)", cursor: "not-allowed" }}
+                  />
+                </div>
+
+                <div className="ed-field">
+                  <label htmlFor="profile-phone">Phone Number</label>
+                  <input
+                    id="profile-phone"
+                    type="tel"
+                    name="phone"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    placeholder="Phone number"
+                  />
+                </div>
+
+                <div className="ed-field">
+                  <label htmlFor="profile-role">Account Role</label>
+                  <input
+                    id="profile-role"
+                    type="text"
+                    value={
+                      formData.role
+                        ? formData.role.charAt(0).toUpperCase() + formData.role.slice(1)
+                        : ""
+                    }
+                    disabled
+                    style={{ background: "var(--pc-beige)", color: "var(--pc-ink-muted)", cursor: "not-allowed" }}
+                  />
+                </div>
+
+                <div className="ed-field pr-full">
+                  <label htmlFor="profile-address">Address / Shelter Location</label>
+                  <textarea
+                    id="profile-address"
+                    name="address"
+                    rows={3}
+                    value={formData.address}
+                    onChange={handleChange}
+                    placeholder="Street, city, or shelter address"
+                  />
+                </div>
+
+                <div className="ed-field pr-full">
+                  <label htmlFor="profile-bio">About</label>
+                  <textarea
+                    id="profile-bio"
+                    name="bio"
+                    rows={4}
+                    value={formData.bio}
+                    onChange={handleChange}
+                    placeholder="Share information about your household or shelter..."
+                  />
+                </div>
+
+                <div
+                  className="pr-full"
+                  style={{
+                    display: "flex",
+                    justifyContent: "flex-end",
+                    gap: 12,
+                    paddingTop: 18,
+                    borderTop: "1px solid var(--pc-border-subtle)",
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="ed-btn ed-btn-outline"
+                    onClick={() => navigate(-1)}
+                  >
+                    Back
+                  </button>
+                  <button
+                    type="submit"
+                    className="ed-btn ed-btn-primary"
+                    disabled={saving}
+                  >
+                    {saving ? "Saving..." : "Save Profile"}
+                  </button>
+                </div>
+              </form>
+            </section>
+          </div>
+        )}
       </main>
+
+      <Footer />
     </div>
   );
 }

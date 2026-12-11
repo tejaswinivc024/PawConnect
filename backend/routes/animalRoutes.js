@@ -1,48 +1,15 @@
 
 const express = require("express");
-const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 
 const Animal = require("../models/Animal");
+const Wishlist = require("../models/Wishlist");
 const authMiddleware = require("../middleware/authMiddleware");
 const authorizeRoles = require("../middleware/roleMiddleware");
+const { upload, handleUploadError } = require("../middleware/uploadMiddleware");
 
 const router = express.Router();
-
-// Upload folder
-const uploadDir = path.join(__dirname, "../uploads");
-
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
-
-// Image storage
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, uploadDir);
-  },
-
-  filename: (req, file, cb) => {
-    const uniqueName =
-      Date.now() + "-" + Math.round(Math.random() * 1e9);
-
-    cb(null, uniqueName + path.extname(file.originalname).toLowerCase());
-  },
-});
-
-// Image upload configuration
-const upload = multer({
-  storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    if (file.mimetype.startsWith("image/")) {
-      cb(null, true);
-    } else {
-      cb(new Error("Only image files are allowed"));
-    }
-  },
-});
 
 // ADD ANIMAL
 router.post(
@@ -58,6 +25,7 @@ router.post(
         breed,
         age,
         gender,
+        healthStatus,
         description,
         location,
       } = req.body;
@@ -68,6 +36,7 @@ router.post(
         breed,
         age,
         gender,
+        healthStatus: healthStatus?.trim() || "Vaccinated & Healthy",
         description,
         location,
         image: req.file ? `uploads/${req.file.filename}` : "",
@@ -125,6 +94,29 @@ router.get(
   }
 );
 
+// GET SINGLE ANIMAL DETAILS
+router.get("/:id", async (req, res) => {
+  try {
+    const animal = await Animal.findById(req.params.id).populate(
+      "shelter",
+      "name email phone address bio"
+    );
+
+    if (!animal) {
+      return res.status(404).json({
+        message: "Animal not found",
+      });
+    }
+
+    res.json(animal);
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to fetch animal details",
+      error: error.message,
+    });
+  }
+});
+
 // UPDATE ANIMAL DETAILS AND PHOTO
 router.put(
   "/:id",
@@ -139,6 +131,7 @@ router.put(
         breed,
         age,
         gender,
+        healthStatus,
         description,
         location,
       } = req.body;
@@ -164,6 +157,9 @@ router.put(
       animal.breed = breed;
       animal.age = age;
       animal.gender = gender;
+      if (healthStatus !== undefined) {
+        animal.healthStatus = healthStatus.trim() || "Vaccinated & Healthy";
+      }
       animal.description = description;
       animal.location = location;
 
@@ -233,6 +229,8 @@ router.delete(
         }
       }
 
+      await Wishlist.deleteMany({ animal: animal._id });
+
       res.json({
         message: "Animal deleted successfully",
       });
@@ -246,23 +244,6 @@ router.delete(
 );
 
 // Handle image upload errors
-router.use((error, req, res, next) => {
-  if (error instanceof multer.MulterError) {
-    return res.status(400).json({
-      message:
-        error.code === "LIMIT_FILE_SIZE"
-          ? "Image size must be below 5 MB"
-          : error.message,
-    });
-  }
-
-  if (error) {
-    return res.status(400).json({
-      message: error.message,
-    });
-  }
-
-  next();
-});
+router.use(handleUploadError);
 
 module.exports = router;

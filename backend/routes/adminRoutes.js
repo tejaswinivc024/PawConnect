@@ -5,6 +5,9 @@ const router = express.Router();
 const User = require("../models/User");
 const Animal = require("../models/Animal");
 const Application = require("../models/Application");
+const Wishlist = require("../models/Wishlist");
+const LostFoundReport = require("../models/LostFoundReport");
+const VisitBooking = require("../models/VisitBooking");
 
 const authMiddleware = require("../middleware/authMiddleware");
 const authorizeRoles = require("../middleware/roleMiddleware");
@@ -29,6 +32,13 @@ router.get("/dashboard", async (req, res) => {
     const approvedApplications = await Application.countDocuments({ status: "Approved" });
     const rejectedApplications = await Application.countDocuments({ status: "Rejected" });
 
+    const totalLostFoundReports = await LostFoundReport.countDocuments();
+    const openLostFoundReports = await LostFoundReport.countDocuments({ status: "Open" });
+    const reunitedPets = await LostFoundReport.countDocuments({ status: "Reunited" });
+
+    const totalVisits = await VisitBooking.countDocuments();
+    const pendingVisits = await VisitBooking.countDocuments({ status: "Pending" });
+
     res.json({
       totalUsers,
       totalApplicants,
@@ -41,6 +51,11 @@ router.get("/dashboard", async (req, res) => {
       pendingApplications,
       approvedApplications,
       rejectedApplications,
+      totalLostFoundReports,
+      openLostFoundReports,
+      reunitedPets,
+      totalVisits,
+      pendingVisits,
     });
   } catch (error) {
     res.status(500).json({
@@ -102,6 +117,14 @@ router.delete("/users/:id", async (req, res) => {
         animal: { $in: animalIds },
       });
 
+      await Wishlist.deleteMany({
+        animal: { $in: animalIds },
+      });
+
+      await VisitBooking.deleteMany({
+        shelter: userId,
+      });
+
       await Animal.deleteMany({
         shelter: userId,
       });
@@ -110,6 +133,10 @@ router.delete("/users/:id", async (req, res) => {
         applicant: userId,
       });
     }
+
+    await Wishlist.deleteMany({ user: userId });
+    await VisitBooking.deleteMany({ user: userId });
+    await LostFoundReport.deleteMany({ user: userId });
 
     await User.findByIdAndDelete(userId);
 
@@ -157,6 +184,14 @@ router.delete("/animals/:id", async (req, res) => {
       animal: animalId,
     });
 
+    await Wishlist.deleteMany({
+      animal: animalId,
+    });
+
+    await VisitBooking.deleteMany({
+      animal: animalId,
+    });
+
     await Animal.findByIdAndDelete(animalId);
 
     res.json({
@@ -182,6 +217,38 @@ router.get("/applications", async (req, res) => {
   } catch (error) {
     res.status(500).json({
       message: "Failed to fetch applications",
+      error: error.message,
+    });
+  }
+});
+
+// GET ALL LOST & FOUND REPORTS
+router.get("/lost-found", async (req, res) => {
+  try {
+    const reports = await LostFoundReport.find()
+      .populate("user", "name email role")
+      .sort({ createdAt: -1 });
+    res.json(reports);
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to fetch lost and found reports",
+      error: error.message,
+    });
+  }
+});
+
+// GET ALL VISIT BOOKINGS
+router.get("/visits", async (req, res) => {
+  try {
+    const visits = await VisitBooking.find()
+      .populate("user", "name email")
+      .populate("shelter", "name email")
+      .populate("animal", "name species")
+      .sort({ createdAt: -1 });
+    res.json(visits);
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to fetch visit bookings",
       error: error.message,
     });
   }
